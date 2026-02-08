@@ -1,0 +1,36 @@
+name: Deploy Frontend to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install dependencies (if any)
+        working-directory: ./frontend
+        run: |
+          if [ -f package.json ]; then npm ci; fi
+
+      - name: Build (optional)
+        working-directory: ./frontend
+        run: |
+          # If you have a build step (e.g., for SPA), run it here. Skip by default.
+          echo "No build step defined. If you need one, update this workflow."
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./frontend
+          publish_branch: gh-pages
+          keep_files: false
